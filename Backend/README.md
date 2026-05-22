@@ -2,109 +2,107 @@
 
 Production-grade REST API for the MentorMatch platform built with Node.js, Express, and MongoDB.
 
-## Features
+---
 
-- User authentication (JWT)
+# Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Backend Architecture](#backend-architecture)
+- [Project Structure](#project-structure)
+- [Request Flow](#request-flow)
+- [API Workflow](#api-workflow)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Running the Server](#running-the-server)
+- [API Endpoints](#api-endpoints)
+- [Error Handling](#error-handling)
+- [Security](#security)
+- [Contribution Workflow](#contribution-workflow)
+
+---
+
+# Overview
+
+The MentorMatch Backend API powers the MentorMatch platform by managing authentication, mentorship sessions, payments, reviews, user profiles, and mentor-student interactions.
+
+The backend follows a modular REST API architecture using Express.js and MongoDB, making the project scalable and maintainable for contributors.
+
+---
+
+# Features
+
+- JWT-based authentication
 - Role-based access control (Mentor/Student)
-- Session management
-- Payment processing
+- Mentor discovery and filtering
+- Session scheduling and management
+- Payment processing workflow
 - Review and rating system
-- Skills matching
+- Skill matching system
+- Protected API routes
+- Input validation and error handling
 
-## Tech Stack
+---
 
-- Node.js & Express
-- MongoDB & Mongoose
-- JWT authentication
-- Bcrypt password hashing
-- Zod validation
+# Tech Stack
 
-## Getting Started
+| Technology | Purpose |
+|------------|----------|
+| Node.js | Runtime environment |
+| Express.js | Backend framework |
+| MongoDB | Database |
+| Mongoose | ODM for MongoDB |
+| JWT | Authentication |
+| bcrypt | Password hashing |
+| Zod | Request validation |
 
-### Prerequisites
+---
 
-- Node.js (v18 or higher)
-- MongoDB (v6 or higher)
+# Backend Architecture
 
-### Installation
+The backend follows a layered architecture pattern:
 
-1. Install dependencies:
-```bash
-npm install
+```text
+Client Request
+      ↓
+Routes Layer
+      ↓
+Middleware Layer
+      ↓
+Controllers Layer
+      ↓
+Models / Database Layer
+      ↓
+Response to Client
 ```
 
-2. Create `.env` file:
-```bash
-cp .env.example .env
-```
+## Architecture Responsibilities
 
-3. Configure environment variables in `.env`:
-```
-PORT=4000
-NODE_ENV=development
-MONGO_URI=mongodb://localhost:27017/mentormatch
-JWT_SECRET=your_secure_jwt_secret_key_here
-```
+### Routes
+Define API endpoints and connect requests to controllers.
 
-### Running the Server
+### Middleware
+Handle authentication, authorization, validation, and request processing.
 
-Development mode:
-```bash
-npm run dev
-```
+### Controllers
+Contain core business logic and API handling.
 
-Production mode:
-```bash
-npm start
-```
+### Models
+Manage MongoDB schemas and database operations.
 
-## API Endpoints
+### Utilities
+Provide reusable helper functions such as JWT token generation.
 
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
-- `POST /api/auth/logout` - Logout user
+---
 
-### Users
-- `GET /api/user/me` - Get current user profile
-- `PATCH /api/user/me` - Update current user
+# Project Structure
 
-### Mentors
-- `GET /api/mentors` - Get all mentors (with filters)
-- `GET /api/mentors/carousel` - Get top mentors for carousel
-- `GET /api/mentors/:id` - Get mentor by ID
-- `GET /api/mentors/skill/:skillId` - Get mentors by skill
-
-### Skills
-- `GET /api/skills` - Get all skills
-- `POST /api/skills` - Create new skill
-- `GET /api/skills/mentor/:mentorId` - Get mentor skills
-- `POST /api/skills/mentor/:id/skills` - Add skills to mentor
-- `DELETE /api/skills/mentor/:mentorId/skills/:skillId` - Remove skill from mentor
-
-### Sessions
-- `POST /api/sessions` - Create session
-- `GET /api/sessions` - Get sessions by role
-- `GET /api/sessions/:id` - Get session by ID
-- `PATCH /api/sessions/:id/status` - Update session status
-
-### Payments
-- `POST /api/payments` - Create payment
-- `GET /api/payments/:id` - Get payment by ID
-- `PATCH /api/payments/:id/status` - Update payment status
-- `GET /api/payments/session/:sessionId` - Get payments by session
-
-### Reviews
-- `POST /api/reviews` - Create review
-- `GET /api/reviews?mentor=:mentorId` - Get reviews by mentor
-- `GET /api/reviews/:id` - Get review by ID
-
-## Project Structure
-
-```
+```text
 Backend/
 ├── config/
-│   └── db.js              # Database configuration
+│   └── db.js
+│
 ├── controllers/
 │   ├── auth.controller.js
 │   ├── mentor.controller.js
@@ -113,8 +111,10 @@ Backend/
 │   ├── session.controller.js
 │   ├── skills.controller.js
 │   └── user.controller.js
+│
 ├── middleware/
-│   └── auth.middleware.js # JWT authentication
+│   └── auth.middleware.js
+│
 ├── models/
 │   ├── mentorSkills.model.js
 │   ├── payment.model.js
@@ -122,6 +122,7 @@ Backend/
 │   ├── Session.model.js
 │   ├── skill.model.js
 │   └── user.model.js
+│
 ├── routes/
 │   ├── auth.routes.js
 │   ├── mentor.routes.js
@@ -130,16 +131,269 @@ Backend/
 │   ├── session.routes.js
 │   ├── skills.routes.js
 │   └── user.routes.js
+│
 ├── utils/
 │   └── generateToken.js
+│
 ├── .env.example
 ├── index.js
 └── package.json
 ```
 
-## Error Handling
+---
 
-The API uses consistent error responses:
+# Request Flow
+
+The backend processes requests in the following order:
+
+## 1. Client Sends Request
+
+Example:
+
+```http
+POST /api/auth/login
+```
+
+## 2. Route Handles Request
+
+The corresponding route file receives the request.
+
+Example:
+
+```js
+router.post("/login", loginUser);
+```
+
+## 3. Middleware Executes
+
+Authentication and validation middleware run before controller execution.
+
+Example:
+
+```js
+authMiddleware
+```
+
+## 4. Controller Processes Logic
+
+Controllers handle:
+- request validation
+- database interaction
+- business logic
+- response formatting
+
+## 5. Database Interaction
+
+Models interact with MongoDB using Mongoose schemas.
+
+## 6. Response Returned
+
+Example response:
+
+```json
+{
+  "success": true,
+  "message": "Login successful"
+}
+```
+
+---
+
+# API Workflow
+
+## Authentication Workflow
+
+```text
+User Login Request
+        ↓
+Route Validation
+        ↓
+Password Verification
+        ↓
+JWT Token Generation
+        ↓
+Authenticated Response
+```
+
+---
+
+## Session Booking Workflow
+
+```text
+Student Creates Session
+        ↓
+Session Stored in Database
+        ↓
+Mentor Receives Session
+        ↓
+Session Status Updated
+        ↓
+Payment Processing
+```
+
+---
+
+## Review Workflow
+
+```text
+Completed Session
+        ↓
+Student Submits Review
+        ↓
+Review Stored
+        ↓
+Mentor Rating Updated
+```
+
+---
+
+# Getting Started
+
+## Prerequisites
+
+- Node.js v18 or higher
+- MongoDB v6 or higher
+
+---
+
+# Installation
+
+## 1. Clone Repository
+
+```bash
+git clone <repository-url>
+```
+
+## 2. Navigate to Backend
+
+```bash
+cd Backend
+```
+
+## 3. Install Dependencies
+
+```bash
+npm install
+```
+
+## 4. Configure Environment Variables
+
+Copy environment example file:
+
+```bash
+cp .env.example .env
+```
+
+---
+
+# Environment Variables
+
+Example `.env` configuration:
+
+```env
+PORT=4000
+NODE_ENV=development
+MONGO_URI=mongodb://localhost:27017/mentormatch
+JWT_SECRET=your_secure_jwt_secret_key_here
+```
+
+---
+
+# Running the Server
+
+## Development Mode
+
+```bash
+npm run dev
+```
+
+## Production Mode
+
+```bash
+npm start
+```
+
+---
+
+# API Endpoints
+
+# Authentication
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/login` | Login user |
+| POST | `/api/auth/logout` | Logout user |
+
+---
+
+# Users
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| GET | `/api/user/me` | Get current user profile |
+| PATCH | `/api/user/me` | Update current user |
+
+---
+
+# Mentors
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| GET | `/api/mentors` | Get all mentors |
+| GET | `/api/mentors/carousel` | Get featured mentors |
+| GET | `/api/mentors/:id` | Get mentor by ID |
+| GET | `/api/mentors/skill/:skillId` | Get mentors by skill |
+
+---
+
+# Skills
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| GET | `/api/skills` | Get all skills |
+| POST | `/api/skills` | Create new skill |
+| GET | `/api/skills/mentor/:mentorId` | Get mentor skills |
+| POST | `/api/skills/mentor/:id/skills` | Add mentor skills |
+| DELETE | `/api/skills/mentor/:mentorId/skills/:skillId` | Remove mentor skill |
+
+---
+
+# Sessions
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| POST | `/api/sessions` | Create session |
+| GET | `/api/sessions` | Get sessions |
+| GET | `/api/sessions/:id` | Get session by ID |
+| PATCH | `/api/sessions/:id/status` | Update session status |
+
+---
+
+# Payments
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| POST | `/api/payments` | Create payment |
+| GET | `/api/payments/:id` | Get payment |
+| PATCH | `/api/payments/:id/status` | Update payment status |
+| GET | `/api/payments/session/:sessionId` | Get payments by session |
+
+---
+
+# Reviews
+
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| POST | `/api/reviews` | Create review |
+| GET | `/api/reviews?mentor=:mentorId` | Get mentor reviews |
+| GET | `/api/reviews/:id` | Get review by ID |
+
+---
+
+# Error Handling
+
+The API follows a consistent error response structure:
 
 ```json
 {
@@ -148,14 +402,51 @@ The API uses consistent error responses:
 }
 ```
 
-## Security
+Example status codes:
 
-- Password hashing with bcrypt
-- JWT token authentication
-- Environment variable protection
+| Status Code | Meaning |
+|-------------|----------|
+| 200 | Success |
+| 201 | Resource Created |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 404 | Resource Not Found |
+| 500 | Internal Server Error |
+
+---
+
+# Security
+
+The backend includes several security mechanisms:
+
+- JWT authentication
+- Password hashing using bcrypt
+- Protected environment variables
 - CORS configuration
-- Input validation with Zod
+- Request validation using Zod
+- Role-based authorization
 
-## Author
+---
+
+# Contribution Workflow
+
+## Recommended Contribution Steps
+
+1. Fork the repository
+2. Create a new branch
+3. Make documentation improvements
+4. Commit changes
+5. Push branch
+6. Create Pull Request
+
+Example:
+
+```bash
+git checkout -b docs/backend-api-workflow-docs
+```
+
+---
+
+# Author
 
 Arsh Chauhan
